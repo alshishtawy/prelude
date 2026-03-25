@@ -147,7 +147,57 @@ sudo apt install -y editorconfig
 
 ---
 
-## 6. Optional: Tree-sitter Language Grammar Setup
+## 6. Install Docker Engine
+
+Install Docker Engine directly in WSL2 (no Docker Desktop required):
+
+```bash
+sudo apt-get update
+sudo apt-get install -y ca-certificates curl
+sudo install -m 0755 -d /etc/apt/keyrings
+sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+sudo chmod a+r /etc/apt/keyrings/docker.asc
+
+echo \
+  "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu \
+  $(. /etc/os-release && echo "${UBUNTU_CODENAME:-$VERSION_CODENAME}") stable" | \
+  sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
+
+sudo apt-get update
+sudo apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+
+# Allow running docker without sudo
+sudo usermod -aG docker $USER
+```
+
+Enable systemd in WSL2 if not already enabled — add to `/etc/wsl.conf`:
+
+```ini
+[boot]
+systemd=true
+```
+
+Then restart WSL2 from PowerShell and enable Docker:
+
+```powershell
+wsl --shutdown
+```
+
+```bash
+sudo systemctl enable docker
+sudo systemctl start docker
+```
+
+Verify the installation:
+
+```bash
+docker run hello-world
+docker compose version
+```
+
+---
+
+## 7. Optional: Tree-sitter Language Grammar Setup
 
 Emacs 30.1 includes Tree-sitter support. To enable syntax trees for additional
 languages:
@@ -162,7 +212,7 @@ You can manage grammars manually or use the `treesit-auto` package.
 
 ---
 
-## 7. Notes
+## 8. Notes
 
 - The `--with-json` flag is no longer needed (JSON support is built-in in 30.1).
 - `--with-x --with-x-toolkit=gtk3` requires a working X server. On WSL2 with Windows 11, WSLg provides this automatically. On Windows 10, install VcXsrv and set `DISPLAY=:0` in your `.bashrc`.
@@ -175,7 +225,7 @@ You can manage grammars manually or use the `treesit-auto` package.
 
 ---
 
-## 8. Result
+## 9. Result
 
 This setup provides:
 
