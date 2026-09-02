@@ -198,8 +198,10 @@ Install ELP (Erlang Language Platform), the language server. The older
 `erlang_ls` was archived read-only in August 2025; ELP is its replacement:
 
 ```bash
-curl -fsSL -o /tmp/elp.tar.gz \
-  https://github.com/WhatsApp/erlang-language-platform/releases/latest/download/elp-linux-x86_64-unknown-linux-gnu-otp-28.5.tar.gz
+ELP_URL=$(curl -fsSL https://api.github.com/repos/WhatsApp/erlang-language-platform/releases/latest \
+  | grep -o '"browser_download_url": "[^"]*elp-linux-x86_64-unknown-linux-gnu-otp-28.5.tar.gz"' \
+  | grep -o 'https://[^"]*')
+curl -fsSL -o /tmp/elp.tar.gz "$ELP_URL"
 tar xzf /tmp/elp.tar.gz -C ~/.local/bin/
 chmod +x ~/.local/bin/elp
 ```
