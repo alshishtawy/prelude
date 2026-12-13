@@ -73,13 +73,16 @@ Start Emacs and let it install its packages.
 
 ## 5. Install Prelude Runtime Tools
 
-Install tools used by Prelude for spell-checking, linting, and navigation:
+Install tools used by Prelude for spell-checking, linting, and navigation, plus
+pandoc and wslu for Markdown preview (`personal/markdown-config.el`) and for
+opening links in the Windows browser (`personal/wsl-config.el`):
 
 ```bash
 sudo apt install -y \
   aspell aspell-en ripgrep shellcheck \
   tidy jq clang clangd cppcheck \
-  python3 python3-venv
+  python3 python3-venv \
+  pandoc wslu
 
 sudo apt install -y pipx
 pipx ensurepath
