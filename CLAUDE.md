@@ -26,6 +26,8 @@ git diff upstream/master -- . ':!personal' ':!MY_INSTALL.md' ':!CLAUDE.md'
 - other `personal/*.el`: loaded after Prelude.
 - `personal/custom.el`: gitignored, written by Customize and `package.el`. Don't
   edit it while Emacs is running, since Emacs rewrites it from memory.
+- `elpa/` and `tree-sitter/` are gitignored and per machine. Grammars come from
+  `M-x prelude-treesit-install-grammars`, for the enabled modules.
 
 ## Syncing with upstream
 
@@ -51,7 +53,12 @@ emacs --batch --init-directory=/tmp/prelude-test/ \
 - In that session, `(prelude-doctor--checks)` lists missing programs, tree-sitter
   grammars and language servers.
 - To check that a language server really starts, open a file and call
-  `(apply #'eglot--connect (eglot--guess-contact))`.
+  `(apply #'eglot--connect (eglot--guess-contact))`. To check its diagnostics,
+  plant an error, wait until `(flymake-diagnostics)` is non-nil, then run
+  `flycheck-buffer` and read `flycheck-current-errors`.
+- To check what `browse-url` would launch without opening a browser on the
+  user's screen, stub `start-process` and `call-process` with `cl-letf` and
+  record their arguments.
 - Batch mode forces `font-lock-mode` off, so test anything visual (vterm colors)
   in a throwaway daemon instead: `emacs --daemon=probe --init-directory=...`,
   then `emacsclient -s probe --eval ...`, and end with `(kill-emacs)`.
@@ -79,6 +86,16 @@ emacs --batch --init-directory=/tmp/prelude-test/ \
   packages are isolated from each other, so `typescript-language-server` can't
   find `typescript` ("Could not find a valid TypeScript installation"). It also
   needs TypeScript 6; TypeScript 7 has no `tsserver`.
+- A stale copy of a tool earlier on `PATH` wins silently: an old standalone
+  `rust-analyzer` in `~/.local/bin` once shadowed rustup's in `~/.cargo/bin`.
+  Check with `which -a` when a server misbehaves.
+- WSL: Prelude's `core/prelude-wsl.el` opens links with `cmd.exe /c start`,
+  which can't open Linux files (HTML previews in `/tmp`).
+  `personal/wsl-config.el` switches to `wslview`, and must also clear
+  `browse-url-generic-args`, or `wslview` gets prelude-wsl's `/c start`.
+- Known gap: pyright doesn't see virtualenvwrapper venvs (`~/.virtualenvs`), so
+  imports of packages installed only there show as unresolved. A project's
+  `pyrightconfig.json` (`venvPath`, `venv`) fixes it.
 - A stale package index makes MELPA installs fail with "Not found". Prelude
   refreshes and retries by itself; for a manual `package-install`, run
   `M-x package-refresh-contents` first.
