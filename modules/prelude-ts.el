@@ -1,8 +1,9 @@
-;;; prelude-ts.el --- Emacs Prelude: TypeScript programming support.
+;;; prelude-ts.el --- Emacs Prelude: TypeScript programming support.  -*- lexical-binding: t; -*-
 ;;
 ;; Copyright © 2023-2026 LEE Dongjun
 ;;
 ;; Author: LEE Dongjun <redongjun@gmail.com>
+;; URL: https://github.com/bbatsov/prelude
 
 ;; This file is not part of GNU Emacs.
 
@@ -34,22 +35,24 @@
 (require 'prelude-programming)
 
 ;; Use typescript-ts-mode when the tree-sitter grammar is available
-(require 'treesit nil t)
-(when (and (fboundp 'treesit-ready-p) (treesit-ready-p 'typescript t))
-  (add-to-list 'auto-mode-alist '("\\.ts\\'" . typescript-ts-mode))
-  (add-to-list 'auto-mode-alist '("\\.tsx\\'" . tsx-ts-mode)))
+;; (typescript-mode is only used if it's installed, e.g. from older Preludes)
+(prelude-treesit-auto-mode "\\.ts\\'" 'typescript 'typescript-ts-mode 'typescript-mode)
+(prelude-treesit-auto-mode "\\.tsx\\'" 'tsx 'tsx-ts-mode 'typescript-mode)
 
-(defun prelude-ts-mode-defaults ()
+(defun prelude-typescript-setup ()
+  "Set up a TypeScript buffer."
   (subword-mode +1)
-  (prelude-lsp-enable))
+  (prelude-lsp-enable)
+  (run-hooks 'prelude-ts-mode-hook))
 
-(setq prelude-ts-mode-hook 'prelude-ts-mode-defaults)
+(make-obsolete-variable 'prelude-ts-mode-hook
+                        "use `typescript-ts-mode-hook', `tsx-ts-mode-hook' and `typescript-mode-hook' instead."
+                        "2.2.0")
 
-(add-hook 'typescript-ts-mode-hook (lambda ()
-                                     (run-hooks 'prelude-ts-mode-hook)))
-(add-hook 'tsx-ts-mode-hook (lambda ()
-                              (run-hooks 'prelude-ts-mode-hook)))
+(add-hook 'typescript-ts-mode-hook #'prelude-typescript-setup -50)
+(add-hook 'tsx-ts-mode-hook #'prelude-typescript-setup -50)
+;; the fallback, for those who have it installed
+(add-hook 'typescript-mode-hook #'prelude-typescript-setup -50)
 
 (provide 'prelude-ts)
-
 ;;; prelude-ts.el ends here

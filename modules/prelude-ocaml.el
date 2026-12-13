@@ -1,4 +1,4 @@
-;;; prelude-ocaml.el --- Emacs Prelude: OCaml programming support.
+;;; prelude-ocaml.el --- Emacs Prelude: OCaml programming support.  -*- lexical-binding: t; -*-
 ;;
 ;; Copyright © 2014-2026 Geoff Shannon
 ;;
@@ -35,45 +35,36 @@
 
 (require 'prelude-programming)
 
-(defun prelude-ocaml-mode-defaults ()
+(defun prelude-ocaml-setup ()
+  "Set up an OCaml buffer."
   ;; CamelCase aware editing operations
   (subword-mode +1)
-  (when (eq prelude-lsp-client 'eglot)
-    ;; ocaml-eglot-mode adds OCaml-specific LSP commands
-    ;; (switch .ml/.mli, type-enclosing, destruct, etc.)
+  ;; ocaml-eglot-mode adds OCaml-specific LSP commands
+  ;; (switch .ml/.mli, type-enclosing, destruct, etc.).  Check that
+  ;; it's actually available, as a failed install would otherwise
+  ;; break the whole mode hook.
+  (when (and (eq prelude-lsp-client 'eglot)
+             (fboundp 'ocaml-eglot-mode))
     (ocaml-eglot-mode 1))
   ;; Start the LSP server (eglot-ensure or lsp-deferred)
   (prelude-lsp-enable))
 
 ;; Tree-sitter powered major mode for OCaml, Dune, and utop.
-;; Replaces the older tuareg + merlin + utop stack.
-;; Hook into neocaml-base-mode so both .ml and .mli buffers
-;; get the same setup.
+;; Replaces the older tuareg + merlin + utop stack.  It registers its
+;; modes with Eglot itself.
 (use-package neocaml
   :ensure t
-  :hook (neocaml-base-mode . prelude-ocaml-mode-defaults)
-  :config
-  ;; Workaround: register neocaml modes with eglot until neocaml
-  ;; ships this fix itself (neocaml >= 20260331).  add-to-list is
-  ;; a no-op if the entry already exists.
-  (with-eval-after-load 'eglot
-    (unless (cl-some (lambda (entry)
-                       (and (consp (car entry))
-                            (assq 'neocaml-mode (car entry))))
-                     eglot-server-programs)
-      (add-to-list 'eglot-server-programs
-                   '(((neocaml-mode :language-id "ocaml")
-                      (neocaml-interface-mode
-                       :language-id "ocaml.interface"))
-                     "ocamllsp")))))
+  :defer t)
 
 ;; OCaml-specific Eglot extensions (requires ocaml-lsp-server).
 ;; Only installed when Eglot is the configured LSP client.
-(use-package ocaml-eglot
-  :ensure t
-  :defer t
-  :if (eq prelude-lsp-client 'eglot))
+(when (eq prelude-lsp-client 'eglot)
+  (use-package ocaml-eglot
+    :ensure t
+    :defer t))
+
+;; the parent of the modes for .ml and .mli files
+(add-hook 'neocaml-base-mode-hook #'prelude-ocaml-setup -50)
 
 (provide 'prelude-ocaml)
-
 ;;; prelude-ocaml.el ends here

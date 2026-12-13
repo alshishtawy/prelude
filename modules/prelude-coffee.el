@@ -1,4 +1,4 @@
-;;; prelude-coffee.el --- Emacs Prelude: CoffeeScript programming support.
+;;; prelude-coffee.el --- Emacs Prelude: CoffeeScript programming support.  -*- lexical-binding: t; -*-
 ;;
 ;; Copyright © 2011-2026 Bozhidar Batsov
 ;;
@@ -19,5 +19,4 @@
 (message "prelude-coffee has been removed. Install coffee-mode manually if needed.")
 
 (provide 'prelude-coffee)
-
 ;;; prelude-coffee.el ends here

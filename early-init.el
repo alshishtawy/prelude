@@ -1,4 +1,4 @@
-;;; early-init.el --- Prelude's early configuration.
+;;; early-init.el --- Prelude's early configuration.  -*- lexical-binding: t; -*-
 ;;
 ;; Copyright (c) 2011-2026 Bozhidar Batsov
 ;;
@@ -41,10 +41,12 @@
 ;; pauses for rare, long freezes).
 (setq gc-cons-threshold most-positive-fixnum)
 
-(add-hook 'emacs-startup-hook
-          (lambda ()
-            (setq gc-cons-threshold (* 50 1000 1000) ; 50MB
-                  gc-cons-percentage 0.2)))
+(defun prelude-restore-gc-threshold ()
+  "Restore a modest garbage collection threshold after startup."
+  (setq gc-cons-threshold (* 50 1000 1000) ; 50MB
+        gc-cons-percentage 0.2))
+
+(add-hook 'emacs-startup-hook #'prelude-restore-gc-threshold)
 
 ;; Disable the tool bar via frame parameters, so the initial frame is
 ;; never created with one in the first place.  Toggling `tool-bar-mode'
@@ -59,18 +61,27 @@
 ;; on first load, so you don't hit compilation pauses while working.
 (setq package-native-compile t)
 
+;; Compilation in the background warns about all sorts of things in
+;; packages, which you can do nothing about.  Log the warnings in the
+;; *Warnings* buffer instead of popping it up.
+;; (defined only in Emacs builds with native compilation)
+(defvar native-comp-async-report-warnings-errors)
+(setq native-comp-async-report-warnings-errors 'silent)
+
 ;; GUI Emacs on macOS doesn't inherit the environment from the shell,
 ;; so without LANG it ends up in the "C" locale, which breaks things
 ;; like spell-checker dictionaries and subprocess sorting.
 (when (and (eq system-type 'darwin) (not (getenv "LANG")))
   (setenv "LANG" "en_US.UTF-8"))
 
-;; Personal: set the initial frame's size and font here rather than in
-;; personal/, so the frame is created at the right size instead of being
-;; resized after init.el runs.  Use `push' so we extend the alist above
-;; instead of replacing it.
-(push '(width  . 140) default-frame-alist)
-(push '(height . 40) default-frame-alist)
-(push '(font   . "DejaVu Sans Mono-14") default-frame-alist)
+;; Load your own early settings from personal/early-init.el, if you
+;; have any (e.g. `default-frame-alist' tweaks that must be in place
+;; before the first frame is created).  It's loaded last, so it can
+;; also override anything above.
+(let ((personal-early-init
+       (expand-file-name "personal/early-init.el"
+                         (file-name-directory load-file-name))))
+  (when (file-exists-p personal-early-init)
+    (load personal-early-init)))
 
 ;;; early-init.el ends here

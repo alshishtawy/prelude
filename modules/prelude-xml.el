@@ -1,4 +1,4 @@
-;;; prelude-xml.el --- Emacs Prelude: XML editing configuration.
+;;; prelude-xml.el --- Emacs Prelude: XML editing configuration.  -*- lexical-binding: t; -*-
 ;;
 ;; Copyright © 2011-2026 Bozhidar Batsov
 ;;
@@ -30,7 +30,11 @@
 
 ;;; Code:
 
-(require 'nxml-mode)
+(defvar nxml-child-indent)
+(defvar nxml-attribute-indent)
+(defvar nxml-auto-insert-xml-declaration-flag)
+(defvar nxml-bind-meta-tab-to-complete-flag)
+(defvar nxml-slash-auto-complete-flag)
 
 (add-to-list 'magic-mode-alist '("<\\?xml" . nxml-mode))
 
@@ -43,14 +47,16 @@
 (setq nxml-bind-meta-tab-to-complete-flag t)
 (setq nxml-slash-auto-complete-flag t)
 
-(defun prelude-xml-mode-defaults ()
-  (subword-mode +1))
+(defun prelude-xml-setup ()
+  "Set up an XML buffer."
+  (subword-mode +1)
+  (run-hooks 'prelude-xml-mode-hook))
 
-(setq prelude-xml-mode-hook 'prelude-xml-mode-defaults)
+(make-obsolete-variable 'prelude-xml-mode-hook
+                        "use `nxml-mode-hook' instead."
+                        "2.2.0")
 
-(add-hook 'nxml-mode-hook (lambda ()
-                            (run-hooks 'prelude-xml-mode-hook)))
+(add-hook 'nxml-mode-hook #'prelude-xml-setup -50)
 
 (provide 'prelude-xml)
-
 ;;; prelude-xml.el ends here
