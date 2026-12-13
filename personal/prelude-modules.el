@@ -73,7 +73,7 @@
 (require 'prelude-css)
 ;; (require 'prelude-dart)
 (require 'prelude-emacs-lisp)
-(require 'prelude-erlang)
+;; (require 'prelude-erlang)
 ;; (require 'prelude-elixir)
 ;; (require 'prelude-fsharp)
 ;; (require 'prelude-go)
