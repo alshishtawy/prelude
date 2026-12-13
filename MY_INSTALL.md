@@ -101,6 +101,10 @@ source $HOME/.cargo/env
 rustup component add rust-analyzer
 ```
 
+Keep Rust, and with it rust-analyzer, current with `rustup update`. Use the
+rust-analyzer that rustup provides (in `~/.cargo/bin`): a standalone
+`rust-analyzer` binary in `~/.local/bin` comes first on `PATH` and goes stale.
+
 Install Node.js with fnm (Fast Node Manager). Add the fnm line from the
 `~/.bashrc` block below and reload your shell before installing Node:
 
@@ -123,12 +127,13 @@ source ~/.bashrc
 ```
 
 Install the JS tooling and the language servers Prelude starts for JavaScript,
-CSS, JSON, YAML and shell scripts:
+TypeScript, CSS, JSON, YAML, shell scripts and Python (pyright):
 
 ```bash
 npm install -g eslint prettier \
   typescript@6 typescript-language-server \
-  vscode-langservers-extracted yaml-language-server bash-language-server
+  vscode-langservers-extracted yaml-language-server bash-language-server \
+  pyright
 ```
 
 Use `npm install -g` here, not `pnpm add -g`. `typescript-language-server`
@@ -254,7 +259,7 @@ This setup provides:
 - Full Prelude configuration
 - Ready-to-go environment for:
 
-  - Web dev (HTML, CSS, JS, React, Django)
+  - Web dev (HTML, CSS, JS, TypeScript, React, Django)
   - C++ (clangd, LSP, linting)
   - Rust (rust-analyzer, cargo)
-  - Python (venv, flake8, black)
+  - Python (pyright, venv, flake8, black)

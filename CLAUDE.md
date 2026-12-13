@@ -65,6 +65,13 @@ emacs --batch --init-directory=/tmp/prelude-test/ \
 - vterm: set `vterm-always-compile-module` in use-package `:init`, because vterm
   reads it while loading; under `:config` it comes too late.
 - Org Babel's C++ support is `(C . t)` (`ob-C`); there is no `ob-cpp`.
+- In a buffer with a language server, Flycheck shows only the server's
+  diagnostics (`flycheck-eglot-exclusive` is t), so command checkers such as
+  flake8 or eslint don't run there. The switch is global: turning it off chains
+  each mode's checker after the server everywhere, which duplicates clangd's and
+  rust-analyzer's diagnostics.
+- Flycheck runs flake8 as `python3 -m flake8`; pipx's flake8 isn't importable
+  there, hence `flycheck-python-flake8-executable` in `personal/python-config.el`.
 - GUI Emacs gets `PATH` from `exec-path-from-shell`, which runs `bash -l -i`, so
   tool setup (fnm, pnpm) belongs in `~/.bashrc`.
 - Language servers and JS tools are `npm install -g` packages of the fnm-managed
