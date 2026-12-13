@@ -98,29 +98,49 @@ source $HOME/.cargo/env
 rustup component add rust-analyzer
 ```
 
-Install Node.js + JS tooling:
+Install Node.js with fnm (Fast Node Manager). Add the fnm line from the
+`~/.bashrc` block below and reload your shell before installing Node:
 
 ```bash
-# Install fnm (Fast Node Manager) via cargo
-cargo install fnm
+cargo install --locked fnm
 
-# After adding fnm to ~/.bashrc (see below) and reloading your shell:
+# after adding fnm to ~/.bashrc and reloading the shell:
 fnm install --lts
 fnm default lts-latest
-
-# Enable pnpm via Corepack (bundled with Node.js since v16.9)
-corepack enable
-corepack prepare pnpm@latest --activate
-
-# Install JS tooling globally
-pnpm add -g eslint prettier
 ```
 
-Add virtualenvwrapper and vterm shell integration to `~/.bashrc`:
+Install pnpm, the package manager for projects. Node.js no longer bundles
+Corepack (Node 26 has none), so use pnpm's standalone installer. It puts pnpm in
+`~/.local/share/pnpm`, independent of the Node version, and appends a
+`PNPM_HOME` block to `~/.bashrc`:
 
 ```bash
-# fnm (Fast Node Manager)
-eval "$(fnm env --use-on-cd)"
+curl -fsSL https://get.pnpm.io/install.sh | sh -
+source ~/.bashrc
+```
+
+Install the JS tooling and the language servers Prelude starts for JavaScript,
+CSS, JSON, YAML and shell scripts:
+
+```bash
+npm install -g eslint prettier \
+  typescript@6 typescript-language-server \
+  vscode-langservers-extracted yaml-language-server bash-language-server
+```
+
+Use `npm install -g` here, not `pnpm add -g`. `typescript-language-server`
+finds TypeScript in the shared global `node_modules`, which pnpm's isolated
+global installs don't provide. It needs TypeScript 6, because TypeScript 7 (the
+native rewrite) has no `tsserver`. These packages belong to the active Node
+version: after moving to a new Node release with fnm, run the command again.
+
+Add fnm, virtualenvwrapper and vterm shell integration to `~/.bashrc`, after the
+line that loads `~/.cargo/env` (fnm lives in `~/.cargo/bin`). GUI Emacs imports
+its `PATH` by running `bash -l -i`, so what's set here reaches Emacs too:
+
+```bash
+# fnm (Fast Node Manager): Node.js versions, switching on cd via .nvmrc/.node-version
+eval "$(fnm env --use-on-cd --shell bash)"
 
 # virtualenvwrapper (installed via pipx)
 export WORKON_HOME=$HOME/.virtualenvs
@@ -197,18 +217,16 @@ docker compose version
 
 ---
 
-## 7. Optional: Tree-sitter Language Grammar Setup
+## 7. Install Tree-sitter Grammars and Check the Setup
 
-Emacs 30.1 includes Tree-sitter support. To enable syntax trees for additional
-languages:
+With a grammar installed, Prelude opens a language in its tree-sitter major mode
+(`c-ts-mode`, `js-ts-mode`, `bash-ts-mode`, ...). Install the grammars of all
+enabled modules at once with `M-x prelude-treesit-install-grammars`, or let
+Prelude offer each one the first time you open a file in that language. They
+are built with the C compiler from section 1 and go in `~/.emacs.d/tree-sitter/`.
 
-```elisp
-;; Example for Rust
-(add-to-list 'treesit-language-source-alist
-             '(rust "https://github.com/tree-sitter/tree-sitter-rust"))
-```
-
-You can manage grammars manually or use the `treesit-auto` package.
+Then run `M-x prelude-doctor`. It lists missing programs, grammars and language
+servers, and every enabled language should report `ok` for both.
 
 ---
 
