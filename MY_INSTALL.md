@@ -93,6 +93,23 @@ pipx install isort
 pipx install virtualenvwrapper
 ```
 
+Install uv, the Python package and project manager. It goes in `~/.local/bin`,
+which is already on `PATH`, so `UV_NO_MODIFY_PATH=1` keeps the installer out of
+your shell files. Update it with `uv self update`:
+
+```bash
+curl -LsSf https://astral.sh/uv/install.sh | env UV_NO_MODIFY_PATH=1 sh
+```
+
+pyright doesn't find a project's virtual environment by itself. For a uv
+project (packages in `.venv`), add to its `pyproject.toml`:
+
+```toml
+[tool.pyright]
+venvPath = "."
+venv = ".venv"
+```
+
 Install Rust:
 
 ```bash

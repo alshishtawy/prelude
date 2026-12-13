@@ -93,9 +93,12 @@ emacs --batch --init-directory=/tmp/prelude-test/ \
   which can't open Linux files (HTML previews in `/tmp`).
   `personal/wsl-config.el` switches to `wslview`, and must also clear
   `browse-url-generic-args`, or `wslview` gets prelude-wsl's `/c start`.
-- Known gap: pyright doesn't see virtualenvwrapper venvs (`~/.virtualenvs`), so
-  imports of packages installed only there show as unresolved. A project's
-  `pyrightconfig.json` (`venvPath`, `venv`) fixes it.
+- Known gap: pyright finds no virtual environment by itself, neither a uv
+  project's `.venv` nor virtualenvwrapper's `~/.virtualenvs`, so imports of
+  packages installed only there show as unresolved. A project sets `venvPath`
+  and `venv` under `[tool.pyright]` in `pyproject.toml` (for uv: `"."` and
+  `".venv"`) or in `pyrightconfig.json`. When testing this, use a package the
+  system Python lacks: Ubuntu ships some (e.g. `requests`) system-wide.
 - A stale package index makes MELPA installs fail with "Not found". Prelude
   refreshes and retries by itself; for a manual `package-install`, run
   `M-x package-refresh-contents` first.
