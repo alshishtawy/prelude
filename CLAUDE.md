@@ -1,0 +1,82 @@
+# CLAUDE.md
+
+A personal fork of [Prelude](https://github.com/bbatsov/prelude), the Emacs
+configuration, used on more than one machine (Ubuntu on WSL2, Emacs 30.1 built
+from source). `MY_INSTALL.md` is the setup guide for a new machine: keep it in
+step with what the config expects.
+
+This repository is public. Never commit personal data: no e-mail addresses,
+hostnames, home-directory paths, tokens or machine-specific details.
+
+## Where changes go
+
+Every customization lives in `personal/` (plus `MY_INSTALL.md` and this file).
+Outside those, the tree stays identical to upstream so syncing merges cleanly.
+To check:
+
+```bash
+git diff upstream/master -- . ':!personal' ':!MY_INSTALL.md' ':!CLAUDE.md'
+```
+
+- `personal/prelude-modules.el`: which Prelude modules load. It is a pinned copy
+  of `sample/prelude-modules.el`; turn a module off by commenting out its line.
+- `personal/preload/*.el`: loaded before Prelude's core (e.g. `prelude-theme`).
+- `personal/early-init.el`: loaded by Prelude's `early-init.el` before the first
+  frame exists (frame size, font).
+- other `personal/*.el`: loaded after Prelude.
+- `personal/custom.el`: gitignored, written by Customize and `package.el`. Don't
+  edit it while Emacs is running, since Emacs rewrites it from memory.
+
+## Syncing with upstream
+
+`origin` is this fork, `upstream` is bbatsov/prelude.
+
+1. `git branch sync-backup-YYYYMMDD master`
+2. `git fetch upstream && git merge upstream/master`
+3. Read the new `CHANGELOG.md` entries for changed defaults (theme, key
+   bindings, modules) and keep the user's behaviour via `personal/`.
+4. Test the merged config (below), then in Emacs run `M-x prelude-update-packages`
+   and restart.
+
+## Testing the config without touching the live one
+
+Batch-load a copy, so the real `savefile/`, `elpa/` and history aren't written:
+
+```bash
+cp -a . /tmp/prelude-test && rm -rf /tmp/prelude-test/.git
+emacs --batch --init-directory=/tmp/prelude-test/ \
+  -l /tmp/prelude-test/early-init.el -l /tmp/prelude-test/init.el
+```
+
+- In that session, `(prelude-doctor--checks)` lists missing programs, tree-sitter
+  grammars and language servers.
+- To check that a language server really starts, open a file and call
+  `(apply #'eglot--connect (eglot--guess-contact))`.
+- Batch mode forces `font-lock-mode` off, so test anything visual (vterm colors)
+  in a throwaway daemon instead: `emacs --daemon=probe --init-directory=...`,
+  then `emacsclient -s probe --eval ...`, and end with `(kill-emacs)`.
+
+## Lessons learned
+
+- vterm: leave `prelude-mode` on in vterm buffers. A failing function in
+  `vterm-mode-hook` (once `(prelude-off)`, which doesn't exist) aborts the hook
+  and was the cause of "no colors in vterm". Colors need no font-lock hook and
+  no `FORCE_COLOR`.
+- vterm: set `vterm-always-compile-module` in use-package `:init`, because vterm
+  reads it while loading; under `:config` it comes too late.
+- Org Babel's C++ support is `(C . t)` (`ob-C`); there is no `ob-cpp`.
+- GUI Emacs gets `PATH` from `exec-path-from-shell`, which runs `bash -l -i`, so
+  tool setup (fnm, pnpm) belongs in `~/.bashrc`.
+- Language servers and JS tools are `npm install -g` packages of the fnm-managed
+  Node (see `MY_INSTALL.md`). Don't move them to `pnpm add -g`: pnpm's global
+  packages are isolated from each other, so `typescript-language-server` can't
+  find `typescript` ("Could not find a valid TypeScript installation"). It also
+  needs TypeScript 6; TypeScript 7 has no `tsserver`.
+- A stale package index makes MELPA installs fail with "Not found". Prelude
+  refreshes and retries by itself; for a manual `package-install`, run
+  `M-x package-refresh-contents` first.
+
+## Commits
+
+- No `Co-Authored-By` trailers in commit messages.
+- One logical change per commit; ask before pushing.
