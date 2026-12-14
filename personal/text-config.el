@@ -7,7 +7,8 @@
 ;;
 ;; M-q still breaks a paragraph into real lines, and M-x visual-line-mode
 ;; turns wrapping off in one buffer (e.g. for a wide Org table).  Code and
-;; structured text (YAML, XML, commit messages) keep the 80-column marker.
+;; structured text (YAML, XML, commit messages) keep the 80-column mark
+;; (see whitespace-config.el).
 
 ;;; Code:
 
@@ -16,7 +17,8 @@
   (when (or (eq major-mode 'text-mode)
             (derived-mode-p 'org-mode 'markdown-mode))
     (require 'whitespace)
-    (setq-local whitespace-style (remq 'lines-tail whitespace-style))
+    (dolist (style '(lines lines-tail lines-char))
+      (setq-local whitespace-style (remq style whitespace-style)))
     (visual-line-mode +1)))
 
 ;; Depth -10: run before `prelude-enable-whitespace' (depth 0) turns on
