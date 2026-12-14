@@ -59,9 +59,14 @@ emacs --batch --init-directory=/tmp/prelude-test/ \
 - To check what `browse-url` would launch without opening a browser on the
   user's screen, stub `start-process` and `call-process` with `cl-letf` and
   record their arguments.
-- Batch mode forces `font-lock-mode` off, so test anything visual (vterm colors)
-  in a throwaway daemon instead: `emacs --daemon=probe --init-directory=...`,
-  then `emacsclient -s probe --eval ...`, and end with `(kill-emacs)`.
+- Batch mode forces `font-lock-mode` off and `whitespace-mode` refuses to start
+  there, so test anything visual (vterm colors, whitespace marks) in a
+  throwaway daemon instead: `emacs --daemon=probe --init-directory=...`, then
+  `emacsclient -s probe --eval ...`, and end with `(kill-emacs)`.
+- The daemon's own frame isn't a color display, so themes' color specs don't
+  apply there. Read face colors on an invisible GUI frame:
+  `(make-frame-on-display (getenv "DISPLAY") '((visibility . nil)))`, then
+  `(face-attribute FACE :foreground FRAME)`, and delete the frame after.
 
 ## Lessons learned
 
@@ -99,6 +104,11 @@ emacs --batch --init-directory=/tmp/prelude-test/ \
   and `venv` under `[tool.pyright]` in `pyproject.toml` (for uv: `"."` and
   `".venv"`) or in `pyrightconfig.json`. When testing this, use a package the
   system Python lacks: Ubuntu ships some (e.g. `requests`) system-wide.
+- Prelude's YAML module adds the whole-file `prelude-cleanup-maybe` to
+  `before-save-hook` itself, ignoring `prelude-whitespace-cleanup-style`;
+  `personal/preload/save-cleanup.el` removes it again.
+- `prelude-whitespace-cleanup-style` must be set in `personal/preload/`: the
+  core installs ws-butler at load time only when that style is chosen.
 - A stale package index makes MELPA installs fail with "Not found". Prelude
   refreshes and retries by itself; for a manual `package-install`, run
   `M-x package-refresh-contents` first.
